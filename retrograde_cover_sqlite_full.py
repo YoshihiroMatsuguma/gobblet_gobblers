@@ -60,6 +60,88 @@ def load_terminals(conn):
     tconn.close()
 
 
+# ---------- 盤面表示 ----------
+
+def layers_to_str(layers):
+    """
+    3層の盤面情報を3×3の文字列に変換する。
+
+    a = 大コマ
+    b = 中コマ
+    c = 小コマ
+
+    B = 先手
+    R = 後手
+    . = 空きマス
+    """
+
+    cell_strs = []
+
+    for pos in range(9):
+        stack = []
+
+        for layer_idx, layer in enumerate(layers):
+            player = layer[pos]
+
+            if player == 1:
+                stack.append(f"B{layer_idx}")
+            elif player == 2:
+                stack.append(f"R{layer_idx}")
+
+        cell_strs.append("/".join(stack) if stack else ".")
+
+    width = max(len(s) for s in cell_strs)
+
+    lines = []
+
+    for r in range(3):
+        row = " ".join(
+            f"{cell_strs[r * 3 + c]:>{width}}"
+            for c in range(3)
+        )
+        lines.append(row)
+
+    return "\n".join(lines)
+
+
+def canon_to_str(canon):
+    """
+    canonical盤面IDから3×3の盤面文字列を生成する。
+    """
+
+    a, b, c = g.unpack_full_index(canon, RADIX)
+
+    layers = [
+        g._single_size_states[a],
+        g._single_size_states[b],
+        g._single_size_states[c]
+    ]
+
+    return layers_to_str(layers)
+
+
+def print_board(canon, player=None, value=None, depth=None):
+    """
+    盤面と付加情報をコンソールに表示する。
+    """
+
+    print("--------------------------------")
+
+    print(f"Canon : {canon}")
+
+    if player is not None:
+        print(f"Player: {player}")
+
+    if value is not None:
+        print(f"Value : {value}")
+
+    if depth is not None:
+        print(f"Depth : {depth}")
+
+    print(canon_to_str(canon))
+    print("--------------------------------")
+
+
 # ---------- forward 合法手数 ----------
 
 def count_forward_moves(canon, player):
